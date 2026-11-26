@@ -12,7 +12,7 @@ import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.demo.page.Blocks.anchor
 import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
 import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
-import io.github.shijianjs.ktjs.demo.page.Blocks.row
+import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
@@ -44,7 +44,7 @@ internal class OverviewPage : DemoPage() {
         texts.bind(headless.heading, { it.headlessHeading })
         headless.body.append(
             texts.bind(paragraph(), { it.headlessBody }),
-            row(codeText("createEditor(editorOptions { element = host; extensions = arrayOf(starterKit()) })")),
+            Row.NAME { add(codeText("createEditor(editorOptions { element = host; extensions = arrayOf(starterKit()) })")) },
         )
 
         val next = SectionBlock.NAME { show() }
