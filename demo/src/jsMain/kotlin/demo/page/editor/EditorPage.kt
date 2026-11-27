@@ -1,16 +1,14 @@
 package demo.page.editor
 
 import io.github.shijianjs.ktjs.demo.page.DemoPage
-import io.github.shijianjs.ktjs.demo.i18n.Binder
-import io.github.shijianjs.ktjs.demo.i18n.Lang
-import io.github.shijianjs.ktjs.demo.i18n.Langs
-import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Grid
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
+import io.github.shijianjs.ktjs.dom.i18n.Langs
+import io.github.shijianjs.ktjs.dom.i18n.Translations
+import io.github.shijianjs.ktjs.dom.i18n.invoke
 import io.github.shijianjs.ktjs.tiptap.Editor
 import io.github.shijianjs.ktjs.tiptap.core.HeadingAttributes
 import io.github.shijianjs.ktjs.tiptap.core.LinkAttributes
@@ -42,11 +40,7 @@ import web.html.HtmlTagName
  */
 internal class EditorPage : DemoPage() {
 
-    private val texts = Binder(editorTexts)
-
     /** The strings the status line and the link command read; kept in step with the switch. */
-    private var current: EditorTexts = editorEnglish
-
     private var editor: Editor? = null
 
     /** The editable area; the box around it is the card, so this only reserves room to type in. */
@@ -76,8 +70,8 @@ internal class EditorPage : DemoPage() {
 
     init {
         val section = SectionBlock.NAME { show() }
-        texts.bind(section.heading, { it.toolbarHeading })
-        texts.bind(section.hint, { it.hint })
+        editorTexts.bind(section.heading) { textContent = it.toolbarHeading }
+        editorTexts.bind(section.hint) { textContent = it.hint }
 
         section.body.append(
             Grid.NAME { show(110); add(*buttons.toTypedArray()) },
@@ -87,7 +81,7 @@ internal class EditorPage : DemoPage() {
 
         // The document read back is its own block: a heading, then the card holding the `<pre>`.
         val output = SectionBlock.NAME { show() }
-        texts.bind(output.heading, { it.htmlHeading })
+        editorTexts.bind(output.heading) { textContent = it.htmlHeading }
         output.body.append(ExampleBox.NAME { add(html) })
         body.append(section.root, output.root)
 
@@ -95,12 +89,21 @@ internal class EditorPage : DemoPage() {
             val action = ACTIONS[index]
             button.clickEvent.addHandler {
                 val target = editor ?: return@addHandler
-                action.run(target, current)
+                action.run(target, editorTexts.current)
                 refresh()
             }
         }
 
         createOnceMounted()
+        editorTexts {
+            val copy = it
+            setTitle(copy.title)
+            setSummary(copy.summary)
+            buttons.forEachIndexed { index, button ->
+                button.textContent = copy.labels.getOrElse(index) { "" }
+            }
+            refresh()
+        }
     }
 
     /** Creates the editor as soon as the canvas is in the document. */
@@ -113,7 +116,7 @@ internal class EditorPage : DemoPage() {
         editor = createEditor(
             editorOptions {
                 element = canvas
-                content = current.initial
+                content = editorTexts.current.initial
                 extensions = arrayOf(starterKit())
                 onUpdate = { refresh() }
             },
@@ -126,7 +129,7 @@ internal class EditorPage : DemoPage() {
         val target = editor ?: return
         val text = target.getText()
         val words = text.split(" ", "\n").filter { it.isNotBlank() }.size
-        status.textContent = "${current.statusLabel}: $words / ${text.length}"
+        status.textContent = "${editorTexts.current.statusLabel}: $words / ${text.length}"
         status.setAttribute("data-words", words.toString())
         status.setAttribute("data-chars", "${text.length}")
         val document = target.getHTML()
@@ -141,19 +144,9 @@ internal class EditorPage : DemoPage() {
         }
     }
 
-    override fun applyTranslation(lang: Lang) {
-        current = editorTexts[lang]
-        setTitle(current.title)
-        setSummary(current.summary)
-        texts.apply(lang)
-        buttons.forEachIndexed { index, button ->
-            button.textContent = current.labels.getOrElse(index) { "" }
-        }
-        refresh()
-    }
-
     companion object : EditorPageDefaultReference() {
         private val editorEnglish: EditorTexts = EditorTexts(
+            i18nLang = Langs.EN,
             title = "Editor",
             summary = "The real Tiptap core and StarterKit behind a typed command chain: the toolbar formats " +
                 "the text, the document stays headless, and the HTML under it is the only rendering.",
@@ -173,6 +166,7 @@ internal class EditorPage : DemoPage() {
             ),
         )
         private val editorChinese: EditorTexts = EditorTexts(
+            i18nLang = Langs.ZH_HANS,
             title = "编辑器",
             summary = "真实 Tiptap core 与 StarterKit，外面是一条有类型的命令链：工具栏格式化文本，文档保持无头，" +
                 "下面那段 HTML 才是唯一产物。",
@@ -191,10 +185,7 @@ internal class EditorPage : DemoPage() {
                 "无序列表", "有序列表", "引用", "代码块", "链接", "撤销", "重做", "清空",
             ),
         )
-        private val editorTexts: Translations<EditorTexts> = texts(
-            Langs.EN to editorEnglish,
-            Langs.ZH_HANS to editorChinese,
-        )
+        private val editorTexts: Translations<EditorTexts> = Translations(editorEnglish, editorChinese)
         private val ACTIONS: List<Action> = listOf(
             Action("bold", "bold") { editor, _ -> editor.chain().focus().toggleBold().run() },
             Action("italic", "italic") { editor, _ -> editor.chain().focus().toggleItalic().run() },
