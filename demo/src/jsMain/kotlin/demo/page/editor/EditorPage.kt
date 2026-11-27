@@ -45,16 +45,16 @@ internal class EditorPage : DemoPage() {
 
     /** The editable area; the box around it is the card, so this only reserves room to type in. */
     private val canvas: HTMLElement = HtmlTagName.div {
-        setAttribute("data-canvas", "")
+        dataset["canvas"] = ""
         inlineStyle.minHeight = 200.px
     }
 
     /** The readout, marked for the end-to-end suite: word count, character count and HTML length. */
-    private val status: HTMLElement = HtmlTagName.p { setAttribute("data-status", "") }
+    private val status: HTMLElement = HtmlTagName.p { dataset["status"] = "" }
 
     /** The document as text: a `<pre>` is what it is, the card behind it supplies the surface. */
     private val html: HTMLElement = HtmlTagName.pre {
-        setAttribute("data-html", "")
+        dataset["html"] = ""
         inlineStyle.apply {
             margin = Margin(0.px, 0.px)
             fontFamily = FontFamily.monospace
@@ -65,7 +65,7 @@ internal class EditorPage : DemoPage() {
 
     /** One button per action, each tagged so the end-to-end suite can address it by name. */
     private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        VaadinTagName.button { setAttribute("data-action", action.id) }
+        VaadinTagName.button { dataset["action"] = action.id }
     }
 
     init {
@@ -130,15 +130,15 @@ internal class EditorPage : DemoPage() {
         val text = target.getText()
         val words = text.split(" ", "\n").filter { it.isNotBlank() }.size
         status.textContent = "${editorTexts.current.statusLabel}: $words / ${text.length}"
-        status.setAttribute("data-words", words.toString())
-        status.setAttribute("data-chars", "${text.length}")
+        status.dataset["words"] = words.toString()
+        status.dataset["chars"] = "${text.length}"
         val document = target.getHTML()
-        status.setAttribute("data-html-length", "${document.length}")
+        status.dataset["htmlLength"] = "${document.length}"
         html.textContent = document
         buttons.forEachIndexed { index, button ->
             val mark = ACTIONS[index].mark ?: return@forEachIndexed
             val active = target.isActiveNode(mark)
-            button.setAttribute("data-active", active.toString())
+            button.dataset["active"] = active.toString()
             // `aria-pressed` is a union of three words; the scalar members arrive as aliased extensions.
             button.ariaPressed = if (active) AriaPressed.`true` else AriaPressed.`false`
         }
