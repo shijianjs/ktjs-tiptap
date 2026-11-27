@@ -16,8 +16,8 @@ import io.github.shijianjs.ktjs.tiptap.core.TiptapEvents
 import io.github.shijianjs.ktjs.tiptap.core.editorOptions
 import io.github.shijianjs.ktjs.tiptap.core.starterKit
 import io.github.shijianjs.ktjs.tiptap.createEditor
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.button.ButtonElement
-import io.github.shijianjs.ktjs.vaadin.button.createButton
 import web.animations.requestAnimationFrame
 import web.aria.AriaPressed
 import web.aria.`false`
@@ -65,7 +65,7 @@ internal class EditorPage : DemoPage() {
 
     /** One button per action, each tagged so the end-to-end suite can address it by name. */
     private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        createButton { setAttribute("data-action", action.id) }
+        VaadinTagName.button { setAttribute("data-action", action.id) }
     }
 
     init {
