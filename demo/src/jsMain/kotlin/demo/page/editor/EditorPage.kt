@@ -4,6 +4,9 @@ import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Grid
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
+import io.github.shijianjs.ktjs.demo.marker.dataActionAttr
+import io.github.shijianjs.ktjs.demo.marker.dataCanvasAttr
+import io.github.shijianjs.ktjs.demo.marker.dataStatusAttr
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.i18n.Langs
@@ -30,6 +33,11 @@ import web.dom.clickEvent
 import web.events.addHandler
 import web.html.HTMLElement
 import web.html.HtmlTagName
+import demo.dataActiveAttr
+import demo.dataCharsAttr
+import demo.dataHtmlAttr
+import demo.dataHtmlLengthAttr
+import demo.dataWordsAttr
 
 /**
  * The editor page: a toolbar, the editable canvas, and the document read back as HTML.
@@ -45,16 +53,16 @@ internal class EditorPage : DemoPage() {
 
     /** The editable area; the box around it is the card, so this only reserves room to type in. */
     private val canvas: HTMLElement = HtmlTagName.div {
-        dataset["canvas"] = ""
+        dataCanvasAttr.value = true
         inlineStyle.minHeight = 200.px
     }
 
     /** The readout, marked for the end-to-end suite: word count, character count and HTML length. */
-    private val status: HTMLElement = HtmlTagName.p { dataset["status"] = "" }
+    private val status: HTMLElement = HtmlTagName.p { dataStatusAttr.value = true }
 
     /** The document as text: a `<pre>` is what it is, the card behind it supplies the surface. */
     private val html: HTMLElement = HtmlTagName.pre {
-        dataset["html"] = ""
+        dataHtmlAttr.value = true
         inlineStyle.apply {
             margin = Margin(0.px, 0.px)
             fontFamily = FontFamily.monospace
@@ -65,7 +73,7 @@ internal class EditorPage : DemoPage() {
 
     /** One button per action, each tagged so the end-to-end suite can address it by name. */
     private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        VaadinTagName.button { dataset["action"] = action.id }
+        VaadinTagName.button { dataActionAttr.value = action.id }
     }
 
     init {
@@ -130,15 +138,15 @@ internal class EditorPage : DemoPage() {
         val text = target.getText()
         val words = text.split(" ", "\n").filter { it.isNotBlank() }.size
         status.textContent = "${editorTexts.current.statusLabel}: $words / ${text.length}"
-        status.dataset["words"] = words.toString()
-        status.dataset["chars"] = "${text.length}"
+        status.dataWordsAttr.value = words
+        status.dataCharsAttr.value = text.length
         val document = target.getHTML()
-        status.dataset["htmlLength"] = "${document.length}"
+        status.dataHtmlLengthAttr.value = document.length
         html.textContent = document
         buttons.forEachIndexed { index, button ->
             val mark = ACTIONS[index].mark ?: return@forEachIndexed
             val active = target.isActiveNode(mark)
-            button.dataset["active"] = active.toString()
+            button.dataActiveAttr.value = active
             // `aria-pressed` is a union of three words; the scalar members arrive as aliased extensions.
             button.ariaPressed = if (active) AriaPressed.`true` else AriaPressed.`false`
         }
