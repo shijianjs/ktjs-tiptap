@@ -8,6 +8,7 @@ import io.github.shijianjs.ktjs.tiptap.core.headingOptions
 import io.github.shijianjs.ktjs.tiptap.core.starterKit
 import io.github.shijianjs.ktjs.tiptap.core.starterKitOptions
 import kotlin.js.Promise
+import web.timers.setTimeout
 import kotlin.js.unsafeCast
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -211,10 +212,8 @@ class TiptapTest {
 
 /** Runs the callback on the next macrotask, which is where Tiptap finishes initialising. */
 private fun nextTick(): Promise<Unit> = Promise { resolve, _ ->
-    scheduleTick { resolve(Unit) }
+    setTimeout({ resolve(Unit) }, 0)
 }
-
-private val scheduleTick: ((() -> Unit) -> Unit) = js("(cb) => setTimeout(cb, 0)")
 
 /** Whether the editor exposes a given command at runtime. */
 private fun hasCommand(editor: Editor, name: String): Boolean =
