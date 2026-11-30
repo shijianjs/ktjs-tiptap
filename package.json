@@ -17,6 +17,6 @@
   "dependencies": {
     "@docusaurus/theme-mermaid": "3.10.2",
     "@tiptap/core": "3.34.0",
-    "@tiptap/starter-kit": "3.34.0"
+    "@tiptap/starter-kit": "3.35.0"
   }
 }
