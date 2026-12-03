@@ -22,9 +22,9 @@ kotlin {
         useEsModules()
 
         compilerOptions {
-            // ES2015 is the first target whose output can express a real class, which custom
-            // elements need. Kotlin/JS accepts es5/es2015 only (es2020 fails).
-            target = "es2015"
+            // ES2020 is the first target whose output can express a real class, which custom
+            // elements need. Kotlin 2.5 accepts es5/ES2020/es2020; es2020 is the newest.
+            target = "es2020"
         }
 
         // The wrapped package is a custom element: it needs a DOM, so the tests run in Chromium
@@ -49,10 +49,10 @@ kotlin {
 
     sourceSets {
         jsMain.dependencies {
-            implementation(npm("@tiptap/core", upstreamVersion))
+            npm("@tiptap/core", upstreamVersion)
             // StarterKit is the batteries-included extension set: one npm package that pulls in the
             // individual `@tiptap/extension-*` packages the demo and the docs rely on.
-            implementation(npm("@tiptap/starter-kit", upstreamVersion))
+            npm("@tiptap/starter-kit", upstreamVersion)
 
             // The public surface exposes kotlin-browser types (`HTMLElement`, `TagName`), so this is
             // `api`: a consumer compiles against them through this module.
