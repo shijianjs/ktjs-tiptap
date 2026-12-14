@@ -1,5 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024" version="1.1" id="svg62" xmlns:svg="http://www.w3.org/2000/svg" role="img" aria-label="ktjs-tiptap logo">
-  <title>ktjs-tiptap logo</title>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1024"
+   height="1024"
+   viewBox="0 0 1024 1024"
+   version="1.1"
+   id="svg62"
+   sodipodi:docname="ktjs-tiptap-logo.png_00001_-20261209-145949.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview62"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="0.39453125"
+     inkscape:cx="-514.53465"
+     inkscape:cy="131.80198"
+     inkscape:window-width="1920"
+     inkscape:window-height="1010"
+     inkscape:window-x="1913"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="retaining-chain" />
   <defs
      id="defs21">
     <linearGradient
@@ -331,17 +361,17 @@
        fill="#1c5ee6"
        d="m 678.62364,673.30149 205.1652,18.23247 -3.0456,12.8307 -200.74613,-17.94769 z"
        id="path58-2-6"
-       stroke-width="1.48799" />
+       style="stroke-width:1.48799" />
     <path
        fill="#1c5ee6"
        d="M 665.24669,689.15933 687.89686,846.01594 675.1791,845.00837 653.11879,691.51943 Z"
        id="path58-2-6-4"
-       stroke-width="1.27453" />
+       style="stroke-width:1.27453" />
     <path
        fill="#1c5ee6"
        d="M 907.05859,708.28713 929.70876,853.10414 916.991,852.1739 894.93069,710.46608 Z"
        id="path58-2-6-4-3"
-       stroke-width="1.22464" />
+       style="stroke-width:1.22464" />
     <path
        fill="#e8eaf8"
        stroke="#1c5ee6"
@@ -362,7 +392,8 @@
     <path
        fill="url(#penBand)"
        d="m 892,471 c 3,-4 10,-1 17,2 24,10 45,28 55,46 2,4 1,6 -2,10 l -82.10677,119.74567 -72.46749,-53.52842 z"
-       id="path46" />
+       id="path46"
+       sodipodi:nodetypes="ccccccc" />
     <path
        fill="url(#penBody)"
        d="M894 471C914 476 936 490 951 506 958 513 963 520 965 526L879 659 802 599Z"
