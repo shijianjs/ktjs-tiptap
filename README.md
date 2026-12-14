@@ -1,5 +1,7 @@
 # ktjs-tiptap
 
+<p align="center"><img src="docs/src/jsMain/resources/static/img/ktjs-tiptap-logo.svg" width="120" alt="ktjs-tiptap"></p>
+
 Kotlin/JS bindings for Tiptap — headless rich text editor
 
 The wrapper covers Tiptap 3.34: `@tiptap/core` (the `Editor` class, its options, content access, selection helpers, the three command shapes, plugin registration, events) and `@tiptap/starter-kit` (as a factory with per-extension switches). The command interfaces spell out the set StarterKit guarantees, because upstream derives command types from whichever extensions are installed. Initialisation is asynchronous, so `create` is an event and `isInitialized` flips on the next tick; content is readable immediately after construction. Everything wrapped is MIT; the `@tiptap-pro/*` commercial extensions are deliberately out of scope.
