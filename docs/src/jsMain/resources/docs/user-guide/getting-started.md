@@ -15,7 +15,7 @@ kotlin {
     }
     sourceSets {
         jsMain.dependencies {
-            implementation("io.github.shijianjs:ktjs-tiptap:3.34.0-kt.1")
+            implementation("io.github.shijianjs:ktjs-tiptap:3.35.3-kt.1")
             // The public API exposes `kotlin-browser`'s `web.*` types, so a consumer must be able to
             // compile against them.
             implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:2026.11.2")
@@ -43,7 +43,7 @@ undo/redo, dropcursor, gapcursor, list keymap and the trailing node. Every other
 dependency yourself and pass the imported extension into `extensions` as `JsAny`.
 
 The paid part of the ecosystem lives under the `@tiptap-pro/*` scope on Tiptap's own registry, and it
-is **not** wrapped — see [License](../license).
+is **not** wrapped — see [License](license.md).
 
 ```mermaid
 flowchart LR

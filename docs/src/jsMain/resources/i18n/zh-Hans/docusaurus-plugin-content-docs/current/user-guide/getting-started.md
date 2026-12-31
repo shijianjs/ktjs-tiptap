@@ -15,7 +15,7 @@ kotlin {
     }
     sourceSets {
         jsMain.dependencies {
-            implementation("io.github.shijianjs:ktjs-tiptap:3.34.0-kt.1")
+            implementation("io.github.shijianjs:ktjs-tiptap:3.35.3-kt.1")
             // `kotlin-browser` 的 `web.*` 类型出现在公开 API 里，所以消费方要能编译到它们。
             implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:2026.11.2")
         }
@@ -37,7 +37,7 @@ import io.github.shijianjs.ktjs.tiptap.core.starterKit
 
 `StarterKit` 一个扩展就打包了加粗、斜体、删除线、行内代码、下划线、标题、引用、无序与有序列表、代码块、硬换行、水平线、链接、段落、文档、文本、撤销/重做、拖放光标、间隙光标、列表快捷键与尾随节点。其余扩展（`extension-table`、`extension-image`、`extension-mention` 等）不在本仓库范围内：自行添加 npm 依赖，把导入的扩展以 `JsAny` 形式放进 `extensions`。
 
-生态里的付费部分在 Tiptap 自家 registry 的 `@tiptap-pro/*` scope 下，本仓库**没有**封装 —— 见[许可证](../license)。
+生态里的付费部分在 Tiptap 自家 registry 的 `@tiptap-pro/*` scope 下，本仓库**没有**封装 —— 见[许可证](license.md)。
 
 ```mermaid
 flowchart LR

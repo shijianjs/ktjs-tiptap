@@ -1,11 +1,12 @@
 ---
+slug: /intro
 sidebar_position: 1
 title: Introduction
 ---
 
 # Introduction
 
-`ktjs-tiptap` is a Kotlin/JS wrapper for [`@tiptap/core`](https://github.com/ueberdosis/tiptap) from [Tiptap](https://github.com/ueberdosis/tiptap) 3.34.0: every type and member of
+`ktjs-tiptap` is a Kotlin/JS wrapper for [`@tiptap/core`](https://github.com/ueberdosis/tiptap) from [Tiptap](https://github.com/ueberdosis/tiptap) 3.35.3: every type and member of
 the upstream `.d.ts` files becomes an `external` declaration the compiler checks, with no
 `dynamic` fallback.
 
@@ -15,7 +16,7 @@ The wrapper covers `@tiptap/core` 3.34 and `@tiptap/starter-kit` 3.34, both MIT:
 
 | Module | Gradle artifact | Upstream |
 | --- | --- | --- |
-| `ktjs-tiptap` | `io.github.shijianjs:ktjs-tiptap` | `@tiptap/core` 3.34.0, `@tiptap/starter-kit` 3.34.0 |
+| `ktjs-tiptap` | `io.github.shijianjs:ktjs-tiptap` | `@tiptap/core` 3.35.3, `@tiptap/starter-kit` 3.35.3 |
 
 One npm scope, one Gradle module, one Kotlin package (`io.github.shijianjs.ktjs.tiptap`) with a `core` sub-package for the options, the commands, the StarterKit factory and the events.
 
@@ -39,10 +40,10 @@ button should be enabled at all.
 ## License
 
 The wrapper itself is MIT. The upstream `@tiptap/core` license differs from it — read the
-[license notes](guide/license.md) before shipping it commercially.
+[license notes](license.md) before shipping it commercially.
 
 ## Where to go next
 
-- [Getting started](guide/getting-started.md) — add the dependency, make the first call, run the build.
-- [API overview](guide/api-overview.md) — package layout, type mapping conventions, common patterns.
-- [Demo](guide/demo.md) — see it running in the browser.
+- [Getting started](getting-started.md) — add the dependency, make the first call, run the build.
+- [API overview](api-overview.md) — package layout, type mapping conventions, common patterns.
+- [Demo](demo.md) — see it running in the browser.

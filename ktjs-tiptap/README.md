@@ -1,7 +1,7 @@
 # ktjs-tiptap (module)
 
-Kotlin/JS wrapper for [`@tiptap/core`](https://www.npmjs.com/package/@tiptap/core) 3.34.0 and
-[`@tiptap/starter-kit`](https://www.npmjs.com/package/@tiptap/starter-kit) 3.34.0 — the headless
+Kotlin/JS wrapper for [`@tiptap/core`](https://www.npmjs.com/package/@tiptap/core) 3.35.3 and
+[`@tiptap/starter-kit`](https://www.npmjs.com/package/@tiptap/starter-kit) 3.35.3 — the headless
 rich-text editor and its batteries-included extension set.
 
 One npm scope, one Gradle module, one Kotlin package (`io.github.shijianjs.ktjs.tiptap`) with a
@@ -11,7 +11,7 @@ One npm scope, one Gradle module, one Kotlin package (`io.github.shijianjs.ktjs.
 
 ```kotlin
 dependencies {
-    implementation("io.github.shijianjs:ktjs-tiptap:3.34.0-kt.1")
+    implementation("io.github.shijianjs:ktjs-tiptap:3.35.3-kt.1")
 }
 ```
 
@@ -85,4 +85,4 @@ MIT, same as the upstream packages:
 Tiptap also sells **Tiptap Pro**, commercial extensions published under the `@tiptap-pro/*` scope on
 Tiptap's own registry. None of them is wrapped here and none is referenced by this build; installing one
 puts you under its own commercial terms. See
-[docs/guide/license](https://shijianjs.github.io/ktjs-tiptap/guide/license).
+[docs/user-guide/license](https://shijianjs.github.io/ktjs-tiptap/user-guide/license).

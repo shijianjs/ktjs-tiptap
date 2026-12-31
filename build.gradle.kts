@@ -172,7 +172,7 @@ subprojects {
             licenses {
                 license {
                     name.set("MIT License")
-                    url.set("https://github.com/shijianjs/ktjs-tiptap/blob/master/LICENSE")
+                    url.set("https://github.com/shijianjs/ktjs-tiptap/blob/main/LICENSE")
                 }
             }
 

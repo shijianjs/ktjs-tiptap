@@ -10,7 +10,7 @@ import io.github.shijianjs.ktjs.dom.element.invoke
 object SiteMenu {
 
     /** The Tiptap version this demo is built against; the navbar shows it under the site name. */
-    const val VERSION: String = "3.34.0"
+    const val VERSION: String = "3.35.3"
 
     /** The documentation site; its pages describe the very demo next to it. */
     const val DOCS_URL: String = "https://shijianjs.github.io/ktjs-tiptap/"

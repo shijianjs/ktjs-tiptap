@@ -8,7 +8,7 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.shijianjs:ktjs-tiptap:3.34.0-kt.1")
+    implementation("io.github.shijianjs:ktjs-tiptap:3.35.3-kt.1")
 }
 ```
 
