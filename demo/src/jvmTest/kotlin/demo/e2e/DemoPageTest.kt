@@ -198,8 +198,12 @@ class DemoPageTest {
             "the heading menu is relabelled",
         )
         assertTrue(
-            (page.locator("[data-canvas]").textContent() ?: "").contains("The open-source core"),
-            "the document survives the switch",
+            (page.locator("[data-canvas]").textContent() ?: "").contains("开源核心"),
+            "the sample document switches to the Chinese translation",
+        )
+        assertTrue(
+            (page.locator("[data-canvas]").textContent() ?: "").contains("快速开始"),
+            "the Chinese sample keeps the structure",
         )
     }
 

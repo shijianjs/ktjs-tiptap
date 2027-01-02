@@ -36,4 +36,4 @@
 - `editor.isActive(name, attributes)` 对部分属性（例如 `textAlign: null`）并不总能给出预期结果；demo 的文本对齐激活态改为读取 `getAttributes(...).textAlign`，测试按这一行为写。
 - 演示页的工具栏按钮靠 `focus()` 恢复编辑器自身的选区，因此 e2e 用编辑器自己的 `Control+a` 绑定选区，而不是从外部设 DOM range。
 - 演示页的 `@tiptap/core` 与全部扩展保持同一上游版本（3.35.3），打包成一个 Gradle 模块 `ktjs-tiptap`；新增扩展只需在 `package.json` 与模块 `build.gradle.kts` 的 `npm(...)` 列表里登记。
-- 演示页直接复刻 `https://tiptap.dev/product/editor` 的 Simple Editor 示例，示例文档来自官方模板，唯一改动是把图片换成本地副本 `demo/src/jsMain/resources/images/tiptap-ui-placeholder-image.jpg`，避免离线或代理环境下的外部请求。
+- 演示页直接复刻 `https://tiptap.dev/product/editor` 的 Simple Editor 示例，示例文档来自官方模板，并提供中文译文随语言切换；图片使用本地副本 `demo/src/jsMain/resources/images/tiptap-ui-placeholder-image.jpg`，避免离线或代理环境下的外部请求。

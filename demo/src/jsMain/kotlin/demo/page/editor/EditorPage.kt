@@ -47,6 +47,7 @@ import io.github.shijianjs.ktjs.vaadin.menubar.SubMenuItem
 import io.github.shijianjs.ktjs.vaadin.menubar.componentElement
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import js.objects.unsafeJso
+import kotlin.js.JsAny
 import web.animations.requestAnimationFrame
 import web.aria.AriaPressed
 import web.aria.`false`
@@ -71,6 +72,9 @@ import web.html.file
  */
 internal class EditorPage : DemoPage() {
     private var editor: Editor? = null
+
+    /** Which language's sample document the editor is currently showing. */
+    private var sampleTexts: EditorTexts? = null
 
     private val card: HTMLElement = HtmlTagName.div { classList.add(ClassName("tt-editor-card")) }
     private val toolbar: HTMLElement = HtmlTagName.div { classList.add(ClassName("tt-toolbar")) }
@@ -203,6 +207,7 @@ internal class EditorPage : DemoPage() {
             setTitle(copy.title)
             setSummary(copy.summary)
             rebuildMenus(copy)
+            updateSample(copy)
         }
     }
 
@@ -396,16 +401,33 @@ internal class EditorPage : DemoPage() {
         }
     }
 
+    /** The sample document in the language of [copy]. */
+    private fun sampleContent(copy: EditorTexts): JsAny =
+        if (copy.i18nLang == Langs.ZH_HANS) OFFICIAL_CONTENT_ZH else OFFICIAL_CONTENT_EN
+
+    /** Switches the sample document to the language of [copy] once the editor exists. */
+    private fun updateSample(copy: EditorTexts) {
+        val target = editor ?: return
+        if (sampleTexts === copy) return
+        sampleTexts = copy
+        target.chain().setContent(sampleContent(copy)).run()
+        linkBarOpen = false
+        linkBar.hidden = hidden(true)
+        refresh()
+    }
+
     private fun createOnceMounted() {
         if (editor != null) return
         if (!canvas.isConnected) {
             requestAnimationFrame { _ -> createOnceMounted() }
             return
         }
+        val copy = editorTexts.current
+        sampleTexts = copy
         editor = createEditor(
             editorOptions {
                 element = canvas
-                content = OFFICIAL_CONTENT
+                content = sampleContent(copy)
                 extensions = arrayOf(
                     starterKit(
                         starterKitOptions {
