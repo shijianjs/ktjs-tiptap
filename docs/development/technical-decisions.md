@@ -1,6 +1,6 @@
 # Technical Decisions
 
-`@tiptap/core` 3.34 的类型是从「装了哪些扩展」推导出来的：`SingleCommands`、`ChainedCommands` 都是
+`@tiptap/core` 3.35 的类型是从「装了哪些扩展」推导出来的：`SingleCommands`、`ChainedCommands` 都是
 `UnionCommands` 的映射类型，而 `UnionCommands` 由各扩展通过 module augmentation 往里加命令。落到
 Kotlin/JS external 声明时，这个「开放式联合」是最大的难点，下面的决定都围绕它。
 
@@ -105,12 +105,13 @@ private val configureStarterKit: (JsAny, StarterKitOptions) -> TiptapExtension =
   无法表达，收益不成比例。
 - `CodeBlockAttributes.language` 是可选的单字段对象。
 
-## 11. 事件名有常量，负载是 `JsAny`
+## 11. 事件名有常量，负载是具体类型
 
-`TiptapEvents` 收住 11 个事件名（`create`、`update`、`selectionUpdate`、`transaction`、`focus`、
-`blur`、`destroy`、`contentError`、`mount`、`unmount`、`beforeCreate`），拼错即编译错误。负载是
-`JsAny`：`update` 带 `{ editor, transaction }`，`contentError` 带 `{ editor, error, disableCollaboration }`，
-声明成一个具体类型会按事件种类撒谎。需要 `editor` 时转型成 `TiptapEventPayload`。
+`TiptapEvents` 收住 15 个事件名（`create`、`update`、`selectionUpdate`、`beforeTransaction`、`transaction`、
+`focus`、`blur`、`destroy`、`contentError`、`mount`、`unmount`、`beforeCreate`、`paste`、`drop`、`delete`），
+拼错即编译错误。每个事件有自己的负载接口：`UpdatePayload` 带 `transaction` / `appendedTransactions`，
+`ContentErrorPayload` 带 `error` / `disableCollaboration`，`DeletePayload` 带删除范围与可选节点；
+`onUpdate` 等选项回调直接收对应接口，不再需要把 `JsAny` 转型成 `TiptapEventPayload`。
 
 ## 12. `setContent` 是命令，不是方法
 
@@ -147,3 +148,52 @@ editorRef = editor
 - `isInitialized` 只能在下一个宏任务里断言。
 
 这四条都写进了测试的注释，避免后来者把它们当 bug 重新排查。
+
+## 16. 扩展包放在同一个模块里，按 Kotlin 子包分
+
+`@tiptap/extension-*` 与核心包同版本发布（3.35.3），彼此没有 peer 冲突；把它们都放进 `ktjs-tiptap`
+一个 Gradle 模块，依赖版本由根 `package.json` 的统一版本驱动，发布时仍是一个坐标。Kotlin 侧按
+`extensions`（各 `@tiptap/extension-*` 与 `@tiptap/extensions`）与 `staticrenderer`（`@tiptap/static-renderer`
+的 `pm/html-string`、`pm/markdown` 入口）分包；每个 npm 模块对应一个 `@JsModule` external object，
+工厂函数在导入的扩展实例上调用 `.configure(options)`，并保留 `configure` / `extend` 两个通用扩展函数。
+
+> `@tiptap/react`、`@tiptap/vue-*` 与 static-renderer 的 React/Vue 输出不封装：它们要求 React/Vue
+> 组件树，且会带来另一套框架依赖。
+
+## 17. ProseMirror 类型按使用面收口，而不是整套照搬
+
+`@tiptap/pm` 只是把 ProseMirror 各包转成子路径；wrapper 在 `pm` 子包声明编辑器实际暴露的类型
+（`Schema`、`Node`、`Mark`、`Fragment`、`ResolvedPos`、`Slice`、`EditorState`、`Selection`、`Plugin`、
+`PluginKey`、`EditorView`、`DecorationSet`、`NodeView`、`Transaction` 等），`Json` 形状仍可用 `JsAny`
+承载。`Plugin` / `PluginKey` / `TextSelection` 等用带类型的 `js("(cls, ...args) => new cls(...)")` shim
+构造，避免把 `@tiptap/pm/state` 的具名导出当成等价于默认导出。不在使用面的 ProseMirror 子包保持
+`JsAny`，记录在排除表里。
+
+## 18. `$node` 一类带 `$` 的成员用 `@JsName` 映射成可读 Kotlin 名
+
+上游 `editor.$node` / `$nodes` / `$pos` / `$doc` 带 `$`，Kotlin 里写反引号能编译，但在 Java 与文档里都难读。
+声明用普通名 + `@JsName`（`nodeAt`、`nodesAt`、`posAt`、`docPos`），调用方得到 Kotlin 风格名字，运行时
+仍是原方法名。`$doc` 是 getter，因此声明为 `val docPos` 而不是函数，第一版写成 `fun docPos()` 时测试报
+`editor.$doc is not a function`。
+
+## 19. `editor.isActive(name, attributes)` 不用于文本对齐的激活态
+
+官方扩展命令在 Tiptap 上正常，但 `isActive('paragraph', { textAlign: 'left' })` 在 textAlign 为 `null`
+时四个对齐按钮都可能被判为激活。demo 改为读取 `getAttributes('paragraph' / 'heading').textAlign`
+再比较；这属于使用面的规避，不给 wrapper 加假的 `isActive` 语义。
+
+## 20. 静态渲染器只包字符串输出
+
+`@tiptap/static-renderer/pm/html-string` 的 `renderToHTMLString` 与 `pm/markdown` 的 `renderToMarkdown`
+是纯字符串入口，适合 SSR / 导出场景；`json/html-string` 的 `renderJSONContentToString` 返回的是渲染函数
+而不是字符串，`json/react`、`pm/react` 依赖 React。wrapper 只提供前两个字符串入口（`content` 可以直接是
+JSON 文档），其余不封装。
+
+## 21. demo 的图标用官方 SVG 路径数据构建，不依赖外网
+
+官方 Simple Editor 的图标来自 Tiptap UI Components（MIT）。demo 把它们的 `path d` 数据整理进
+`TiptapIcons`，用 `document.createElementNS` 创建 `<svg>` / `<path>`（不是拼 HTML 字符串）；因此不加载
+Google Fonts、Iconify API 或 CDN，e2e 的“无失败请求”检查能在离线/代理环境稳定通过。示例图片同样换成本地
+副本 `demo/src/jsMain/resources/images/tiptap-ui-placeholder-image.jpg`，其余示例文本与 JSON 结构与官方一致。
+demo 的编辑器卡片、工具栏按钮与菜单复用 Vaadin 组件与 demo kit 的 `addLinkedSheet`，样式只负责编辑器内容排版
+与卡片布局。

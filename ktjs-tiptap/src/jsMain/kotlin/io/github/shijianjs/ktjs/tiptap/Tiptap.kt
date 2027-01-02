@@ -8,10 +8,21 @@
 package io.github.shijianjs.ktjs.tiptap
 
 import io.github.shijianjs.ktjs.tiptap.core.EditorOptions
+import io.github.shijianjs.ktjs.tiptap.core.GetUpdatedPositionResult
+import io.github.shijianjs.ktjs.tiptap.core.NodePos
 import io.github.shijianjs.ktjs.tiptap.core.TiptapCanCommands
 import io.github.shijianjs.ktjs.tiptap.core.TiptapChainedCommands
 import io.github.shijianjs.ktjs.tiptap.core.TiptapSingleCommands
+import io.github.shijianjs.ktjs.tiptap.core.TiptapUtils
 import io.github.shijianjs.ktjs.tiptap.core.editorOptions
+import io.github.shijianjs.ktjs.tiptap.pm.EditorState
+import io.github.shijianjs.ktjs.tiptap.pm.EditorView
+import io.github.shijianjs.ktjs.tiptap.pm.MappablePosition
+import io.github.shijianjs.ktjs.tiptap.pm.Node
+import io.github.shijianjs.ktjs.tiptap.pm.Plugin
+import io.github.shijianjs.ktjs.tiptap.pm.PluginKey
+import io.github.shijianjs.ktjs.tiptap.pm.Schema
+import io.github.shijianjs.ktjs.tiptap.pm.Transaction
 import kotlin.js.JsAny
 import kotlin.js.JsName
 import kotlin.js.definedExternally
@@ -28,6 +39,14 @@ external object TiptapCoreModule {
     /** The `Editor` class. */
     @JsName("Editor")
     val EditorClass: JsAny
+
+    /** The `createMappablePosition` helper. */
+    @JsName("createMappablePosition")
+    val createMappablePositionFn: (Double) -> MappablePosition
+
+    /** The `getUpdatedPosition` helper. */
+    @JsName("getUpdatedPosition")
+    val getUpdatedPositionFn: (MappablePosition, Transaction) -> GetUpdatedPositionResult
 }
 
 private val constructEditor: (JsAny, EditorOptions) -> Editor =
@@ -56,13 +75,13 @@ external class Editor {
     var options: EditorOptions
 
     /** The extension manager, which knows every node, mark and extension. */
-    val extensionManager: JsAny
+    val extensionManager: ExtensionManager
 
     /** The ProseMirror schema built from the extensions. */
-    val schema: JsAny
+    val schema: Schema
 
     /** Storage of every extension, keyed by extension name. */
-    val storage: JsAny
+    val storage: EditorStorage
 
     /** A unique id for this editor instance. */
     val instanceId: String
@@ -83,10 +102,16 @@ external class Editor {
     val isEmpty: Boolean
 
     /** The ProseMirror view behind the editor. */
-    val view: JsAny
+    val view: EditorView
 
     /** The ProseMirror state behind the editor. */
-    val state: JsAny
+    val state: EditorState
+
+    /** Position and range helpers, upstream `editor.utils`. */
+    val utils: TiptapUtils
+
+    /** Whether a transaction capture is currently running. */
+    val isCapturingTransaction: Boolean
 
     // ---------------------------------------------------------------------------------------
     // Content
@@ -104,7 +129,7 @@ external class Editor {
 
     /** [getText] with a block separator and custom serialisers. */
     @JsName("getText")
-    fun getText(options: JsAny): String
+    fun getText(options: GetTextOptions): String
 
     /** Replaces the whole document. */
     fun setContent(content: JsAny, emitUpdate: Boolean? = definedExternally)
@@ -137,6 +162,22 @@ external class Editor {
     /** Starts a chain that only reports whether the commands would succeed. */
     fun can(): TiptapCanCommands
 
+    /** The node at the first position matching [selector] and [attributes], if any. */
+    @JsName("\$node")
+    fun nodeAt(selector: String, attributes: JsAny? = definedExternally): NodePos?
+
+    /** Every position matching [selector] and [attributes], or `null` when none match. */
+    @JsName("\$nodes")
+    fun nodesAt(selector: String, attributes: JsAny? = definedExternally): Array<NodePos>?
+
+    /** The [NodePos] at an absolute document position. */
+    @JsName("\$pos")
+    fun posAt(pos: Int): NodePos
+
+    /** The [NodePos] of the document root. */
+    @JsName("\$doc")
+    val docPos: NodePos
+
     // ---------------------------------------------------------------------------------------
     // Lifetime
     // ---------------------------------------------------------------------------------------
@@ -153,11 +194,23 @@ external class Editor {
     /** Removes the editor from the document, keeping the instance alive. */
     fun unmount()
 
+    /** Captures the next transaction dispatched while [fn] runs. */
+    fun captureTransaction(fn: () -> Unit): Transaction?
+
     /** Registers an extra ProseMirror plugin. */
-    fun registerPlugin(plugin: JsAny, handlePlugins: ((JsAny, Array<JsAny>) -> Array<JsAny>)? = definedExternally): JsAny
+    fun registerPlugin(plugin: Plugin, handlePlugins: ((Plugin, Array<Plugin>) -> Array<Plugin>)? = definedExternally): EditorState
 
     /** Unregisters a plugin by name, key, or a list of either. */
-    fun unregisterPlugin(nameOrPluginKeyToRemove: JsAny): JsAny?
+    @JsName("unregisterPlugin")
+    fun unregisterPluginByName(name: String): EditorState?
+
+    /** Unregisters a plugin by key. */
+    @JsName("unregisterPlugin")
+    fun unregisterPluginByKey(key: PluginKey): EditorState?
+
+    /** Unregisters plugins by names or keys. */
+    @JsName("unregisterPlugin")
+    fun unregisterPlugins(keys: Array<JsAny>): EditorState?
 
     /** Destroys the editor and releases its DOM. */
     fun destroy()
@@ -176,11 +229,64 @@ external class Editor {
     fun emit(event: String, payload: JsAny)
 }
 
+/** Options for [Editor.getText], upstream `getText(options)`. */
+external interface GetTextOptions {
+    /** The string placed between block nodes. */
+    var blockSeparator: String?
+
+    /** Custom serialisers, keyed by node name. */
+    var textSerializers: JsAny?
+}
+
+/** The extension manager of an editor, upstream `ExtensionManager`. */
+external interface ExtensionManager {
+    /** Every installed extension, flattened. */
+    val extensions: Array<TiptapExtension>
+
+    /** The base extensions, before sub-extensions are resolved. */
+    val baseExtensions: Array<TiptapExtension>
+
+    /** The commands every extension contributes, keyed by command name. */
+    val commands: JsAny
+
+    /** Every ProseMirror plugin the extensions registered. */
+    val plugins: Array<Plugin>
+
+    /** Every node and mark attribute an extension declares. */
+    val attributes: Array<JsAny>
+
+    /** Custom node views, keyed by node name. */
+    val nodeViews: JsAny
+
+    /** Custom mark views, keyed by mark name. */
+    val markViews: JsAny
+
+    /** Destroys the manager and cleans up its extension references. */
+    fun destroy()
+}
+
+/** The per-extension storage of an editor, upstream `Storage`. */
+external interface EditorStorage
+
+/** Reads the storage entry named [name], or `null` when the extension is not installed. */
+fun EditorStorage.get(name: String): JsAny? = storageGet(this, name)
+
+private val storageGet: (EditorStorage, String) -> JsAny? = js("(storage, name) => storage[name] === undefined ? null : storage[name]")
+
 /** `new Editor({ … })`, spelled as a function. */
 fun tiptapEditor(options: EditorOptions): Editor = createEditor(options)
 
-/** An extension instance, upstream `Extension` — what [io.github.shijianjs.ktjs.tiptap.core.starterKit] returns. */
-external interface TiptapExtension
+/** An extension instance, upstream `Extension`, `Node` or `Mark`. */
+external interface TiptapExtension {
+    /** The extension's name. */
+    val name: String
+
+    /** The extension's options after configuration. */
+    val options: JsAny
+
+    /** The extension's storage initialiser or storage object, depending on the extension. */
+    val storage: JsAny?
+}
 
 /** An editor with the default options: no element, no content, no extensions. */
 fun emptyTiptapEditor(): Editor = createEditor(editorOptions {})

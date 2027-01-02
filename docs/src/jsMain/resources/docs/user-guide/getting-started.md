@@ -28,19 +28,19 @@ Kotlin 2.5.0 or newer; the module emits ESM and targets `es2020`.
 
 ## Register the plugins
 
-Tiptap has no plugin registry: **extensions are objects you pass in**, and every `@tiptap/extension-*` package is its own npm dependency. This wrapper ships two of them, the two a project needs to get started:
+Tiptap has no plugin registry: **extensions are objects you pass in**. This wrapper ships StarterKit plus the official extension packages, all at the same upstream version:
 
 ```kotlin
 import io.github.shijianjs.ktjs.tiptap.createEditor
 import io.github.shijianjs.ktjs.tiptap.core.editorOptions
 import io.github.shijianjs.ktjs.tiptap.core.starterKit
+import io.github.shijianjs.ktjs.tiptap.extensions.highlight
+import io.github.shijianjs.ktjs.tiptap.extensions.highlightOptions
+import io.github.shijianjs.ktjs.tiptap.extensions.textAlign
+import io.github.shijianjs.ktjs.tiptap.extensions.textAlignOptions
 ```
 
-`StarterKit` is one extension that bundles bold, italic, strike, code, underline, headings, blockquote,
-bullet and ordered lists, code block, hard break, horizontal rule, link, paragraph, document, text,
-undo/redo, dropcursor, gapcursor, list keymap and the trailing node. Every other extension
-(`extension-table`, `extension-image`, `extension-mention`, …) is out of scope here: add its npm
-dependency yourself and pass the imported extension into `extensions` as `JsAny`.
+`StarterKit` bundles bold, italic, strike, code, underline, headings, blockquote, bullet and ordered lists, code block, hard break, horizontal rule, link, paragraph, document, text, undo/redo, dropcursor, gapcursor, list keymap and the trailing node. The separate packages wrapped are `@tiptap/extension-image`, `-table`, `-mention`, `-text-align`, `-highlight`, `-subscript`, `-superscript`, `-typography`, `-list` (`TaskList` / `TaskItem`) and `@tiptap/extensions` (`CharacterCount`, `Dropcursor`, `Focus`, `Gapcursor`, `Placeholder`, `Selection`, `TrailingNode`, `UndoRedo`). Each has a factory (`highlight(highlightOptions { multicolor = true })`) and every extension also accepts `configure` / `extend`. For `@tiptap/static-renderer`, `renderToHTMLString` / `renderToMarkdown` render without a DOM editor.
 
 The paid part of the ecosystem lives under the `@tiptap-pro/*` scope on Tiptap's own registry, and it
 is **not** wrapped — see [License](license.md).

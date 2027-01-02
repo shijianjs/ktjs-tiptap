@@ -14,7 +14,7 @@ import kotlin.js.definedExternally
  * This interface is the **chain** flavour: every method returns the chain so calls can be stacked,
  * and [TiptapChainedCommands.run] dispatches them.
  */
-external interface TiptapChainedCommands {
+external interface TiptapChainedCommands : TiptapExtensionChainedCommands {
     /** Dispatches every command in the chain; `true` when all of them applied. */
     fun run(): Boolean
 
@@ -157,7 +157,7 @@ external interface TiptapChainedCommands {
  * `Boolean` throughout so a failed command cannot go unnoticed — the value is `undefined` for those,
  * which Kotlin/JS reads as `false`.
  */
-external interface TiptapSingleCommands {
+external interface TiptapSingleCommands : TiptapExtensionSingleCommands {
     /** Moves the selection into the editor, and optionally to a position. */
     fun focus(position: JsAny? = definedExternally): Boolean
 
@@ -292,7 +292,7 @@ external interface TiptapSingleCommands {
  * The reporting flavour of the commands, upstream `CanCommands`: each call answers whether the command
  * *would* apply, without dispatching anything.
  */
-external interface TiptapCanCommands {
+external interface TiptapCanCommands : TiptapExtensionCanCommands {
     /** Starts a non-dispatching chain, which is how several commands are probed together. */
     fun chain(): TiptapChainedCommands
 

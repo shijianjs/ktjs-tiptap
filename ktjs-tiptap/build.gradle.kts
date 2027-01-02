@@ -53,6 +53,24 @@ kotlin {
             // StarterKit is the batteries-included extension set: one npm package that pulls in the
             // individual `@tiptap/extension-*` packages the demo and the docs rely on.
             npm("@tiptap/starter-kit", upstreamVersion)
+            // ProseMirror types and constructors stay reachable through `@tiptap/pm`, which the
+            // core package already depends on; the wrapper imports the subpaths directly.
+            npm("@tiptap/pm", upstreamVersion)
+            // The extension packages wrapped alongside the core: each is its own npm package, all
+            // released in lockstep with core, so one Gradle module carries them under one version.
+            listOf(
+                "@tiptap/extension-highlight",
+                "@tiptap/extension-image",
+                "@tiptap/extension-list",
+                "@tiptap/extension-mention",
+                "@tiptap/extension-subscript",
+                "@tiptap/extension-superscript",
+                "@tiptap/extension-table",
+                "@tiptap/extension-text-align",
+                "@tiptap/extension-typography",
+                "@tiptap/extensions",
+                "@tiptap/static-renderer",
+            ).forEach { npm(it, upstreamVersion) }
 
             // The public surface exposes kotlin-browser types (`HTMLElement`, `TagName`), so this is
             // `api`: a consumer compiles against them through this module.

@@ -75,11 +75,12 @@ internal class OverviewPage : DemoPage() {
             ),
             headlessHeading = "Headless by design",
             headlessBody = "The editor does not draw its own chrome: the page supplies the toolbar and the " +
-                "canvas, and the document renders through the browser. That is why this demo's only output " +
-                "is the HTML under the canvas — everything you see above it is the page, not Tiptap.",
+                "canvas, and the document renders through the browser. The editor page translates the official " +
+                "tiptap.dev Simple Editor demo — the same sample document, toolbar groups and light/dark card — " +
+                "using the wrapper and its extension packages.",
             nextHeading = "Reading order",
-            nextBody = "The overview, then the editor: format the text with the toolbar and watch the HTML " +
-                "and the word count follow every keystroke.",
+            nextBody = "The overview, then the editor: try the toolbar groups and menus on the official sample " +
+                "document, or type your own text and format it.",
         )
         private val overviewChinese: OverviewTexts = OverviewTexts(
             i18nLang = Langs.ZH_HANS,
@@ -98,10 +99,10 @@ internal class OverviewPage : DemoPage() {
                 "editor.getHTML() / getText() / isActiveNode(mark) —— 把文档读回来。",
             ),
             headlessHeading = "天生无头",
-            headlessBody = "编辑器不画自己的界面：工具栏与画布都由页面提供，文档由浏览器渲染。所以这个 demo 唯一的产物" +
-                "是画布下面那段 HTML——画布上面看到的一切都是页面，不是 Tiptap。",
+            headlessBody = "编辑器不画自己的界面：工具栏与画布都由页面提供，文档由浏览器渲染。编辑页直接复刻 " +
+                "tiptap.dev 官网的 Simple Editor 示例——同一份示例文档、同一组工具栏与明暗卡片——由 wrapper 与扩展包实现。",
             nextHeading = "建议顺序",
-            nextBody = "先看概览，再看编辑器：用工具栏格式化文本，HTML 与字数会跟着每一次输入更新。",
+            nextBody = "先看概览，再看编辑器：在官方示例文档上试试工具栏与菜单，也可以敲自己的文字再格式化。",
         )
         private val overviewTexts: Translations<OverviewTexts> = Translations(overviewEnglish, overviewChinese)
     }

@@ -10,27 +10,29 @@ title: Introduction
 the upstream `.d.ts` files becomes an `external` declaration the compiler checks, with no
 `dynamic` fallback.
 
-The wrapper covers `@tiptap/core` 3.34 and `@tiptap/starter-kit` 3.34, both MIT: the `Editor` class with its options, mounting, content access (`getHTML` / `getJSON` / `getText` / `setContent`), the selection helpers (`isActive`, `getAttributes`), the three command shapes (`chain`, `commands`, `can`), the plugin registration calls, and the events. The command set is the one StarterKit guarantees — the marks, the nodes, the lists, the history commands and the content commands — plus the attribute types those commands take. StarterKit itself is wrapped as a factory (`starterKit`) with its per-extension switches (`bold = false`, `heading = headingOptions { levels = … }` …).
+The wrapper covers Tiptap 3.35.3 (all packages MIT): `@tiptap/core` with the `Editor` class, its options (including typed `EditorProps` and `TextDirection`), content access (`getHTML` / `getJSON` / `getText` / `setContent`), the position helpers (`$node` / `$nodes` / `$pos` / `$doc` as `nodeAt` / `nodesAt` / `posAt` / `docPos`), `utils`, ProseMirror `schema` / `state` / `view` / `storage`, plugin registration with `Plugin` / `PluginKey`, and the full event payloads. The command set covers both the StarterKit set and the extension commands. StarterKit is wrapped as a factory (`starterKit`) with per-extension switches, and the official extension packages — image, table, mention, text-align, highlight, subscript, superscript, typography, list (task lists) and the general `@tiptap/extensions` set — each have their own factory, options builder and `configure` / `extend`. `@tiptap/static-renderer` is wrapped for its HTML-string and markdown output. The React / Vue bindings and `@tiptap-pro/*` are deliberately out of scope.
 
 ## What is wrapped
 
 | Module | Gradle artifact | Upstream |
 | --- | --- | --- |
-| `ktjs-tiptap` | `io.github.shijianjs:ktjs-tiptap` | `@tiptap/core` 3.35.3, `@tiptap/starter-kit` 3.35.3 |
+| `ktjs-tiptap` | `io.github.shijianjs:ktjs-tiptap` | `@tiptap/core`, `@tiptap/starter-kit`, the wrapped `@tiptap/extension-*` packages, `@tiptap/extensions`, `@tiptap/pm` and `@tiptap/static-renderer` — all 3.35.3 |
 
-One npm scope, one Gradle module, one Kotlin package (`io.github.shijianjs.ktjs.tiptap`) with a `core` sub-package for the options, the commands, the StarterKit factory and the events.
+One npm scope, one Gradle module, one Kotlin package root (`io.github.shijianjs.ktjs.tiptap`) with `core` (options, commands, StarterKit, events, positions), `pm` (ProseMirror types, plugins), `extensions` (the extension packages) and `staticrenderer` sub-packages.
 
 ```mermaid
 flowchart TB
-  NPM["npm: @tiptap/core + @tiptap/starter-kit 3.34"] --> ED["Editor<br/>options, mount, content access"]
-  NPM --> CMD["commands<br/>chain / commands / can"]
-  NPM --> EVT["events"]
-  NPM --> SK["starterKit(options)<br/>bold = false, headingOptions { … }"]
-  ED --> K["io.github.shijianjs.ktjs.tiptap<br/>(+ core sub-package)"]
+  NPM["npm: @tiptap/* 3.35.3"] --> ED["Editor<br/>options, mount, content access, positions"]
+  NPM --> CMD["commands<br/>StarterKit + extension commands"]
+  NPM --> EVT["events<br/>typed payloads"]
+  NPM --> SK["starterKit(options)<br/>+ extension factories"]
+  NPM --> SSR["static-renderer<br/>HTML / markdown"]
+  ED --> K["io.github.shijianjs.ktjs.tiptap<br/>(core / pm / extensions / staticrenderer)"]
   CMD --> K
   EVT --> K
   SK --> K
-  K --> D["demo: toolbar over one editor"]
+  SSR --> K
+  K --> D["demo: official Simple Editor translation"]
 ```
 
 The three command shapes are the part that decides how a page is written: `chain` for a run of

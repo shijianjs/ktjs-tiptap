@@ -1,0 +1,291 @@
+/* The editor page inside its shadow root: the official Simple Editor look, translated to the demo. */
+
+.tt-editor-card {
+    --tt-bg: #ffffff;
+    --tt-text: #161616;
+    --tt-muted: #6b7280;
+    --tt-border: #e4e4e7;
+    --tt-surface: #f8fafc;
+    --tt-code-bg: #f8fafc;
+    --tt-code-text: #1f2937;
+    --tt-link: #7c3aed;
+    --tt-active: #f1f0ff;
+    --tt-color-highlight-yellow: #fef08a;
+    --tt-color-highlight-blue: #bfdbfe;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--tt-bg);
+    color: var(--tt-text);
+    border: 1px solid var(--tt-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+    overflow: hidden;
+}
+
+.tt-editor-card.dark {
+    --tt-bg: #171717;
+    --tt-text: #f5f5f5;
+    --tt-muted: #a1a1aa;
+    --tt-border: #333338;
+    --tt-surface: #202024;
+    --tt-code-bg: #26262b;
+    --tt-code-text: #e4e4e7;
+    --tt-link: #a78bfa;
+    --tt-active: #2b2642;
+}
+
+.tt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--tt-border);
+    background: var(--tt-bg);
+}
+
+.tt-tool {
+    --vaadin-button-height: 30px;
+    --vaadin-button-padding: 0 6px;
+    --vaadin-button-gap: 0;
+    color: var(--tt-muted);
+}
+
+.tt-tool[aria-pressed="true"] {
+    --vaadin-button-background: var(--tt-active);
+    color: var(--tt-link);
+}
+
+.tt-editor-card .tt-icon {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.tt-toolbar vaadin-menu-bar {
+    color: var(--tt-muted);
+}
+
+.tt-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--tt-border);
+    margin: 0 5px;
+}
+
+.tt-content {
+    display: flex;
+    justify-content: center;
+    padding: 2.5rem 3rem 6rem;
+}
+
+.tt-canvas {
+    width: 100%;
+    max-width: 648px;
+}
+
+.tt-canvas .tiptap {
+    outline: none;
+    min-height: 420px;
+    font-family: "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--tt-text);
+}
+
+.tt-canvas .tiptap > :first-child {
+    margin-top: 0;
+}
+
+.tt-canvas .tiptap p {
+    margin: 0.75em 0;
+}
+
+.tt-canvas .tiptap h1,
+.tt-canvas .tiptap h2,
+.tt-canvas .tiptap h3,
+.tt-canvas .tiptap h4 {
+    position: relative;
+    color: inherit;
+    font-style: inherit;
+    line-height: 1.3;
+}
+
+.tt-canvas .tiptap h1 {
+    font-size: 1.5em;
+    font-weight: 700;
+    margin: 3em 0 0.4em;
+}
+
+.tt-canvas .tiptap h2 {
+    font-size: 1.25em;
+    font-weight: 700;
+    margin: 2.5em 0 0.4em;
+}
+
+.tt-canvas .tiptap h3 {
+    font-size: 1.125em;
+    font-weight: 600;
+    margin: 2em 0 0.4em;
+}
+
+.tt-canvas .tiptap h4 {
+    font-size: 1em;
+    font-weight: 600;
+    margin: 2em 0 0.4em;
+}
+
+.tt-canvas .tiptap blockquote {
+    margin: 1.5rem 0;
+    padding: 0.375em 0 0.375em 1em;
+    border-left: 0.25em solid var(--tt-text);
+}
+
+.tt-canvas .tiptap blockquote p {
+    margin: 0;
+}
+
+.tt-canvas .tiptap a {
+    color: var(--tt-link);
+    text-decoration: underline;
+}
+
+.tt-canvas .tiptap code {
+    background-color: var(--tt-code-bg);
+    color: var(--tt-code-text);
+    border: 1px solid var(--tt-border);
+    border-radius: 6px;
+    padding: 0.1em 0.2em;
+    font-family: ui-monospace, "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 0.875em;
+    line-height: 1.4;
+}
+
+.tt-canvas .tiptap pre {
+    background-color: var(--tt-code-bg);
+    color: var(--tt-code-text);
+    border: 1px solid var(--tt-border);
+    border-radius: 6px;
+    margin: 1.5em 0;
+    padding: 1em;
+    font-size: 1rem;
+    overflow-x: auto;
+}
+
+.tt-canvas .tiptap pre code {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    color: inherit;
+}
+
+.tt-canvas .tiptap mark {
+    border-radius: 3px;
+    padding: 0 0.1em;
+    color: inherit;
+}
+
+.tt-canvas .tiptap img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 2rem 0;
+    border-radius: 4px;
+    outline: 0.125rem solid transparent;
+}
+
+.tt-canvas .tiptap img.ProseMirror-selectednode {
+    outline-color: var(--tt-link);
+}
+
+.tt-canvas .tiptap ul,
+.tt-canvas .tiptap ol {
+    margin: 0.75em 0;
+    padding-left: 1.5em;
+}
+
+.tt-canvas .tiptap li p {
+    margin: 0.25em 0;
+}
+
+.tt-canvas .tiptap hr {
+    border: none;
+    height: 1px;
+    background-color: var(--tt-border);
+    margin: 2.25em 0;
+}
+
+.tt-canvas .tiptap ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0;
+}
+
+.tt-canvas .tiptap ul[data-type="taskList"] li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0.4em 0;
+}
+
+.tt-canvas .tiptap ul[data-type="taskList"] li > label {
+    display: flex;
+    align-items: center;
+    height: 1.65em;
+}
+
+.tt-canvas .tiptap ul[data-type="taskList"] li > label input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--tt-link);
+}
+
+.tt-canvas .tiptap ul[data-type="taskList"] li > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.tt-canvas .tiptap ul[data-type="taskList"] li > div > p {
+    margin: 0;
+}
+
+.tt-canvas .tiptap sup,
+.tt-canvas .tiptap sub {
+    font-size: 0.75em;
+    line-height: 0;
+}
+
+.tt-file {
+    display: none;
+}
+
+.tt-linkbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--tt-border);
+    background: var(--tt-bg);
+}
+
+.tt-linkbar[hidden] {
+    display: none;
+}
+
+.tt-linkfield {
+    flex: 1;
+    min-width: 220px;
+}
+
+@media screen and (max-width: 700px) {
+    .tt-content {
+        padding: 1.5rem 1.25rem 4rem;
+    }
+
+    .tt-toolbar {
+        padding: 6px;
+    }
+}

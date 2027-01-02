@@ -129,6 +129,45 @@ inline fun headingOptions(block: HeadingOptions.() -> Unit): HeadingOptions = un
 /** Turns a [HeadingOptions] into the `JsAny` that [StarterKitOptions.heading] expects. */
 fun headingOptionsRaw(options: HeadingOptions): JsAny = options.unsafeCast<JsAny>()
 
+/** Options of the link extension inside StarterKit, upstream `LinkOptions`. */
+external interface LinkOptions {
+    /** Whether links are created automatically while typing. */
+    var autolink: Boolean?
+
+    /** The default protocol, `"http"` unless changed. */
+    var defaultProtocol: String?
+
+    /** Whether clicking a link opens it, `"whenNotEditable"`, or `false`. */
+    var openOnClick: JsAny?
+
+    /** Whether clicking a link selects it. */
+    var enableClickSelection: Boolean?
+
+    /** Whether pasting a bare URL turns it into a link. */
+    var linkOnPaste: Boolean?
+
+    /** Whether Markdown link syntax is converted while typing. */
+    var markdownLinks: Boolean?
+
+    /** HTML attributes added to the link element. */
+    var HTMLAttributes: JsAny?
+
+    /** Custom protocols registered with linkify. */
+    var protocols: JsAny?
+
+    /** Validates URLs for the auto-linker. */
+    var validate: ((String) -> Boolean)?
+
+    /** Decides whether an auto-link should be created. */
+    var shouldAutoLink: ((JsAny) -> Boolean)?
+}
+
+/** Builds [LinkOptions]. */
+inline fun linkOptions(block: LinkOptions.() -> Unit): LinkOptions = unsafeJso(block)
+
+/** Turns a [LinkOptions] into the `JsAny` that [StarterKitOptions.link] expects. */
+fun linkOptionsRaw(options: LinkOptions): JsAny = options.unsafeCast<JsAny>()
+
 /** The names StarterKit installs, as the extension objects report them. */
 object StarterKitNames {
     /** The blockquote node. */

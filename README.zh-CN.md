@@ -4,7 +4,7 @@
 
 Tiptap 的 Kotlin/JS 绑定 —— 无头富文本编辑器
 
-封装覆盖 Tiptap 3.34：`@tiptap/core`（`Editor` 类、选项、内容访问、选区助手、三种命令形态、插件注册、事件）与 `@tiptap/starter-kit`（作为可逐扩展开关的工厂）。命令接口显式写出 StarterKit 保证提供的那一套，因为上游是按「装了哪些扩展」推导命令类型的。初始化是异步的，`create` 是事件、`isInitialized` 在下一个 tick 才翻转；内容在构造完立刻可读。封装到的部分都是 MIT；`@tiptap-pro/*` 商业扩展有意不在范围内。
+封装覆盖 Tiptap 3.35.3：`@tiptap/core`（`Editor` 类、选项、内容访问、`$node` / `$nodes` / `$pos` / `$doc` 位置助手、`utils`、ProseMirror `schema` / `state` / `view` / `storage`、基于 `Plugin` / `PluginKey` 的插件注册、带类型的 `EditorProps` 与完整事件负载）与 `@tiptap/starter-kit`（作为可逐扩展开关的工厂）。官方扩展包也各自封装：image、table、mention、text-align、highlight、subscript、superscript、typography、list（任务列表）以及通用的 `@tiptap/extensions`；另外还有不含 React 的 `@tiptap/static-renderer` 入口（ProseMirror → HTML / markdown）。命令接口既写出 StarterKit 保证提供的那一套，也写出这些扩展的命令，每个扩展都支持 `configure` / `extend`。初始化是异步的，`create` 是事件、`isInitialized` 在下一个 tick 才翻转；内容在构造完立刻可读。demo 直接复刻 tiptap.dev 官网 Simple Editor 首页示例（含示例文档与工具栏）。封装到的部分都是 MIT；`@tiptap-pro/*` 商业扩展与 React / Vue 绑定有意不在范围内。
 
 - 上游包：[`@tiptap/core`](https://github.com/ueberdosis/tiptap) 3.35.3
 - 文档：https://shijianjs.github.io/ktjs-tiptap/

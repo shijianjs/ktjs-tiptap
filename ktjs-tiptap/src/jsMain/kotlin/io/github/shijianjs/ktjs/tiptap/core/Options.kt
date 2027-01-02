@@ -1,8 +1,11 @@
 package io.github.shijianjs.ktjs.tiptap.core
 
 import io.github.shijianjs.ktjs.tiptap.TiptapExtension
+import io.github.shijianjs.ktjs.tiptap.pm.EditorProps
+import io.github.shijianjs.ktjs.tiptap.pm.Transaction
 import js.objects.unsafeJso
 import kotlin.js.JsAny
+import kotlin.js.unsafeCast
 
 /**
  * The options an editor accepts, upstream `EditorOptions`.
@@ -20,23 +23,35 @@ external interface EditorOptions {
     /** The initial content: an HTML string, a JSON document, or a JSON array of documents. */
     var content: JsAny?
 
-    /** The extensions to install; [io.github.shijianjs.ktjs.tiptap.TiptapExtension] instances. */
+    /** The extensions to install; [TiptapExtension] instances. */
     var extensions: Array<TiptapExtension>?
+
+    /** A complete ProseMirror schema specification replacing local node and attribute definitions. */
+    var schemaSpec: JsAny?
 
     /** Whether to inject Tiptap's base CSS into the page. */
     var injectCSS: Boolean?
 
+    /** A CSP nonce for the styles Tiptap injects. */
+    var injectNonce: String?
+
     /** Whether the content can be edited; `false` gives a read-only viewer. */
     var editable: Boolean?
+
+    /** The default text direction: `"ltr"`, `"rtl"`, `"auto"`, or unset. */
+    var textDirection: TextDirection?
 
     /** Where the caret goes on mount: `"start"`, `"end"`, `"all"`, `true`, `false`, or a number. */
     var autofocus: JsAny?
 
     /** Attributes and handlers handed to the ProseMirror view, upstream `EditorProps`. */
-    var editorProps: JsAny?
+    var editorProps: EditorProps?
 
     /** How the content is parsed, upstream `ParseOptions`. */
     var parseOptions: ParseOptions?
+
+    /** Options for Tiptap's own core extensions. */
+    var coreExtensionOptions: CoreExtensionOptions?
 
     /** Whether input rules (markdown-style shortcuts) run while typing. */
     var enableInputRules: JsAny?
@@ -44,42 +59,129 @@ external interface EditorOptions {
     /** Whether paste rules run on pasted content. */
     var enablePasteRules: JsAny?
 
+    /**
+     * Whether core extensions are enabled: `true` for all, `false` for none, or a record disabling
+     * individual ones by name.
+     */
+    var enableCoreExtensions: JsAny?
+
     /** Whether to check the initial content and emit `contentError` when it does not fit the schema. */
     var enableContentCheck: Boolean?
 
+    /** Whether to emit `contentError` on invalid content even when [enableContentCheck] is false. */
+    var emitContentError: Boolean?
+
+    /** Whether extensions may intercept transaction dispatch. */
+    var enableExtensionDispatchTransaction: Boolean?
+
+    /** Called before the editor is constructed. */
+    var onBeforeCreate: ((EditorLifecyclePayload) -> Unit)?
+
     /** Called after the editor is constructed. */
-    var onCreate: ((JsAny) -> Unit)?
+    var onCreate: ((EditorLifecyclePayload) -> Unit)?
 
     /** Called after the editor is mounted into its element. */
-    var onMount: ((JsAny) -> Unit)?
+    var onMount: ((EditorLifecyclePayload) -> Unit)?
 
     /** Called when the editor is unmounted. */
-    var onUnmount: ((JsAny) -> Unit)?
+    var onUnmount: ((EditorLifecyclePayload) -> Unit)?
 
     /** Called on every document change. */
-    var onUpdate: ((JsAny) -> Unit)?
+    var onUpdate: ((UpdatePayload) -> Unit)?
 
     /** Called when the selection moves. */
-    var onSelectionUpdate: ((JsAny) -> Unit)?
+    var onSelectionUpdate: ((SelectionUpdatePayload) -> Unit)?
 
     /** Called on every dispatched transaction. */
-    var onTransaction: ((JsAny) -> Unit)?
+    var onTransaction: ((TransactionPayload) -> Unit)?
 
     /** Called when the editor gains focus. */
-    var onFocus: ((JsAny) -> Unit)?
+    var onFocus: ((FocusPayload) -> Unit)?
 
     /** Called when the editor loses focus. */
-    var onBlur: ((JsAny) -> Unit)?
+    var onBlur: ((BlurPayload) -> Unit)?
 
     /** Called when the content cannot be parsed against the schema. */
-    var onContentError: ((JsAny) -> Unit)?
+    var onContentError: ((ContentErrorPayload) -> Unit)?
 
     /** Called before the editor is destroyed. */
-    var onDestroy: ((JsAny) -> Unit)?
+    var onDestroy: ((EditorLifecyclePayload) -> Unit)?
+
+    /** Called when content is pasted. */
+    var onPaste: ((web.clipboard.ClipboardEvent, io.github.shijianjs.ktjs.tiptap.pm.Slice) -> Unit)?
+
+    /** Called when content is dropped. */
+    var onDrop: ((web.dnd.DragEvent, io.github.shijianjs.ktjs.tiptap.pm.Slice, Boolean) -> Unit)?
+
+    /** Called when content is deleted. */
+    var onDelete: ((DeletePayload) -> Unit)?
 }
 
 /** Builds [EditorOptions], setting only the fields the block assigns. */
 inline fun editorOptions(block: EditorOptions.() -> Unit): EditorOptions = unsafeJso(block)
+
+/** A literal text direction, upstream `'ltr' | 'rtl' | 'auto'`. */
+sealed external interface TextDirection
+
+/** The known [TextDirection] values. */
+object TextDirections {
+    /** Left to right. */
+    val Ltr: TextDirection = "ltr".unsafeCast<TextDirection>()
+
+    /** Right to left. */
+    val Rtl: TextDirection = "rtl".unsafeCast<TextDirection>()
+
+    /** Detected from the content. */
+    val Auto: TextDirection = "auto".unsafeCast<TextDirection>()
+}
+
+/** Options for the core extensions, upstream `EditorOptions['coreExtensionOptions']`. */
+external interface CoreExtensionOptions {
+    /** Options for the clipboard text serialiser. */
+    var clipboardTextSerializer: ClipboardTextSerializerOptions?
+
+    /** Options for the tabindex core extension. */
+    var tabindex: TabindexOptions?
+
+    /** Options for the asynchronous delete extension. */
+    var delete: DeleteExtensionOptions?
+}
+
+/** Builds [CoreExtensionOptions]. */
+inline fun coreExtensionOptions(block: CoreExtensionOptions.() -> Unit): CoreExtensionOptions =
+    unsafeJso(block)
+
+/** Clipboard text serialiser options. */
+external interface ClipboardTextSerializerOptions {
+    /** The string placed between blocks. */
+    var blockSeparator: String?
+}
+
+/** Builds [ClipboardTextSerializerOptions]. */
+inline fun clipboardTextSerializerOptions(block: ClipboardTextSerializerOptions.() -> Unit): ClipboardTextSerializerOptions =
+    unsafeJso(block)
+
+/** Tabindex core extension options. */
+external interface TabindexOptions {
+    /** The `tabindex` value on the editable element. */
+    var value: String?
+}
+
+/** Builds [TabindexOptions]. */
+inline fun tabindexOptions(block: TabindexOptions.() -> Unit): TabindexOptions = unsafeJso(block)
+
+/** Delete core extension options. */
+external interface DeleteExtensionOptions {
+    /** Whether deletion runs asynchronously. */
+    var async: Boolean?
+
+    /** Filters which transactions the delete extension ignores. */
+    var filterTransaction: ((Transaction) -> Boolean)?
+}
+
+/** Builds [DeleteExtensionOptions]. */
+inline fun deleteExtensionOptions(block: DeleteExtensionOptions.() -> Unit): DeleteExtensionOptions =
+    unsafeJso(block)
 
 /** Content parsing options, upstream `ParseOptions`. */
 external interface ParseOptions {

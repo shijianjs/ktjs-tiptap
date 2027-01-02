@@ -7,22 +7,26 @@ title: 演示页
 
 演示页：[https://shijianjs.github.io/ktjs-tiptap/demo/](https://shijianjs.github.io/ktjs-tiptap/demo/)
 
-演示页在两段样例文本上挂编辑器，上面放一条工具栏。每个按钮都走 wrapper 的命令链：各类标记
-（`toggleBold`、`toggleItalic`、`toggleUnderline`、`toggleStrike`、`toggleCode`）、块级命令
-（`setHeading`、`setParagraph`、`toggleBulletList`、`toggleOrderedList`、`toggleBlockquote`、
-`toggleCodeBlock`）、`setLink`、`undo` / `redo` 与 `clearContent`。状态行用 `getText` 数词数与字符数，
-下方面板实时打印 `getHTML`，标记按钮通过 `isActive` 自己标出激活态 —— 无头编辑器没有别的办法展示状态。
-语言开关会改写每个标签。
+编辑页直接复刻 [tiptap.dev/product/editor](https://tiptap.dev/product/editor) 的官方 Simple
+Editor 示例：同一份示例文档（开头的引用块、"Getting started"、CLI 代码块、Features、图片、列表、
+任务列表与结尾的 "Make it your own"），同一组工具栏（历史、标题与列表菜单、引用与代码块、各类标记、
+高亮、链接、上下标、对齐、图片上传与暗色切换），以及同样的明暗卡片。文档就是 `OFFICIAL_CONTENT`，
+从官方模板复制而来；唯一改动是图片地址指向本地副本
+（`demo/src/jsMain/resources/images/tiptap-ui-placeholder-image.jpg`），离线也能打开。
 
 ```mermaid
 flowchart LR
-  TOOLBAR["工具栏按钮"] -->|"chain().focus().toggleBold().run()"| ED["Editor<br/>（无头）"]
-  ED -->|"getText"| COUNT["状态行：词数 / 字符数"]
-  ED -->|"getHTML"| OUT["HTML 面板"]
-  ED -->|"isActive(mark)"| STATE["按钮激活态"]
+  TOOLBAR["工具栏按钮与菜单"] -->|"chain().focus()…run()"| ED["Editor<br/>（无头）"]
+  ED -->|"getAttributes / isActive"| STATE["按钮激活态"]
   STATE --> TOOLBAR
+  ED -->|"setImage / toggleTaskList / setTextAlign / …"| EXT["扩展包<br/>image、list、text-align、highlight、…"]
+  ED -->|"官方示例 JSON"| DOC["OFFICIAL_CONTENT"]
 ```
 
-页面右上角的语言按钮在英文与简体中文之间切换，切换的是页面上全部可见文案（不只是页面标题）。
+工具栏从头到尾走 wrapper 的命令链：`toggleBold`、`toggleItalic`、`toggleStrike`、`toggleCode`、
+`toggleUnderline`、`toggleHighlight`、`toggleSuperscript`、`toggleSubscript`、`toggleBlockquote`、
+`toggleCodeBlock`、`toggleBulletList`、`toggleOrderedList`、`toggleTaskList`、`setHeading`、
+`setParagraph`、`setTextAlign`、`setLink` / `unsetLink`、`setImage`、`undo` / `redo`，外加链接面板与
+本地图片选择。外壳的语言开关只改写工具栏与菜单标签，不重建编辑器，所以文档、选区与撤销历史都会保留。
 
 API 文档在 [https://shijianjs.github.io/ktjs-tiptap/api/](https://shijianjs.github.io/ktjs-tiptap/api/)，由 Dokka 从已发布模块生成。
